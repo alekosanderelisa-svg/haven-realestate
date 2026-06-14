@@ -165,7 +165,10 @@ function havenInjectOverlay() {
 /* ── ОТКРЫТЬ ОБЪЕКТ ────────────────────────────────────────── */
 function havenOpenProperty(id) {
   var p = HAVEN_PROPERTIES.find(function(x){ return x.id===id; });
-  if(!p) return;
+  if(!p) {
+    console.warn('havenOpenProperty: property not found for id "' + id + '"');
+    return;
+  }
   var lang = window.havenLang || 'ru';
   var t = HAVEN_UI[lang];
   var pd = p[lang];
@@ -293,10 +296,12 @@ window.havenLoadFirebaseProps = function(callback) {
       // Берём только активные (не проданные) объекты
       var activeProps = Object.values(data).filter(function(p){ return !p.sold; });
       callback(activeProps);
-    }, function() {
-      callback([]); // при ошибке — работаем без Firebase
+    }, function(error) {
+      console.warn('havenLoadFirebaseProps: Firebase read failed:', error.message || error);
+      callback([]);
     });
   } catch(e) {
+    console.warn('havenLoadFirebaseProps: Firebase init failed:', e.message || e);
     callback([]);
   }
 };

@@ -193,7 +193,7 @@
   function loadAllProperties(callback) {
     var staticProps = HAVEN_PROPERTIES.filter(function(p){ return p.type === 'house'; });
     var adminRaw = {};
-    try { adminRaw = JSON.parse(localStorage.getItem('haven_props')) || {}; } catch(e){}
+    try { adminRaw = JSON.parse(localStorage.getItem('haven_props')) || {}; } catch(e){ console.warn('houses: corrupt localStorage data for haven_props:', e.message); }
 
     if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && window.FIREBASE_CONFIG.apiKey !== 'ВСТАВЬ_СЮДА') {
       try {
@@ -202,9 +202,12 @@
         db.ref('properties').on('value', function(snap) {
           adminRaw = snap.val() || {};
           buildAndRender(staticProps, adminRaw, callback);
+        }, function(error) {
+          console.warn('houses: Firebase read failed:', error.message || error);
+          buildAndRender(staticProps, adminRaw, callback);
         });
         return;
-      } catch(e) {}
+      } catch(e) { console.warn('houses: Firebase init failed:', e.message); }
     }
     buildAndRender(staticProps, adminRaw, callback);
   }
