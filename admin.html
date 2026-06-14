@@ -513,7 +513,7 @@ function initDB(){
         setDot('ok'); renderAll();
       },function(e){ setDot('err'); toast(e.message,true); loadLocal(); });
       return;
-    }catch(e){ setDot('err'); }
+    }catch(e){ setDot('err'); toast('Firebase init error: ' + (e.message || e), true); }
   }
   document.getElementById('notice').classList.add('show');
   setDot('warn');
@@ -521,11 +521,14 @@ function initDB(){
 }
 
 function loadLocal(){
-  try{ props=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ props={}; }
+  try{ props=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ console.warn('admin: corrupt localStorage data:', e.message); props={}; }
   renderAll();
 }
 
-function saveLocal(){ localStorage.setItem(KEY,JSON.stringify(props)); }
+function saveLocal(){
+  try { localStorage.setItem(KEY,JSON.stringify(props)); }
+  catch(e) { toast('localStorage save failed: ' + e.message, true); }
+}
 
 function setDot(s){
   var d=document.getElementById('db-dot'), l=document.getElementById('db-lbl');
@@ -538,19 +541,19 @@ function setDot(s){
 
 function writeProp(id,data,cb){
   if(fbOk&&db){
-    db.ref('properties/'+id).set(data).then(cb).catch(function(e){ toast(e.message,true); });
+    db.ref('properties/'+id).set(data).then(cb).catch(function(e){ toast(e.message,true); if(cb)cb(); });
   } else { props[id]=data; saveLocal(); renderAll(); if(cb)cb(); }
 }
 
 function updateProp(id,data,cb){
   if(fbOk&&db){
-    db.ref('properties/'+id).update(data).then(cb).catch(function(e){ toast(e.message,true); });
+    db.ref('properties/'+id).update(data).then(cb).catch(function(e){ toast(e.message,true); if(cb)cb(); });
   } else { Object.assign(props[id],data); saveLocal(); renderAll(); if(cb)cb(); }
 }
 
 function delPropDB(id,cb){
   if(fbOk&&db){
-    db.ref('properties/'+id).remove().then(cb).catch(function(e){ toast(e.message,true); });
+    db.ref('properties/'+id).remove().then(cb).catch(function(e){ toast(e.message,true); if(cb)cb(); });
   } else { delete props[id]; saveLocal(); renderAll(); if(cb)cb(); }
 }
 
@@ -721,6 +724,9 @@ function handleFileSelect(input, mode){
       document.getElementById('e-img').value = '';
       showPreview('edit-preview', base64);
     }
+  };
+  reader.onerror = function() {
+    toast('Failed to read file: ' + (reader.error ? reader.error.message : 'unknown error'), true);
   };
   reader.readAsDataURL(file);
 }
