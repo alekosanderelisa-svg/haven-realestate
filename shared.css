@@ -1,0 +1,159 @@
+/* ============================================================
+   HAVEN — shared.css
+   Common styles extracted from duplicated inline <style> blocks
+   across index.html, apartments.html, houses.html, property.html
+   ============================================================ */
+
+/* ── Body font ── */
+body { font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif; }
+
+/* ── Serif headings ── */
+.page-title, .logo, .f-logo {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+}
+
+/* ── Language Switcher ── */
+.lang-switcher { display: flex; gap: 4px; align-items: center; margin-right: 16px; }
+.lang-btn {
+  background: transparent;
+  border: 1px solid rgba(139,115,85,0.3);
+  color: var(--dark);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 1.5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.lang-btn:hover { border-color: var(--accent); color: var(--warm); }
+.lang-btn.active { background: var(--dark); color: var(--cream); border-color: var(--dark); }
+
+/* ── data-lang display rules ── */
+[data-lang] { display: none; }
+.lang-ru [data-lang="ru"],
+.lang-en [data-lang="en"],
+.lang-es [data-lang="es"] { display: inherit; }
+
+p[data-lang], div[data-lang], h1[data-lang], h2[data-lang],
+span[data-lang], li[data-lang] { display: none; }
+
+.lang-ru p[data-lang="ru"], .lang-ru div[data-lang="ru"],
+.lang-ru h1[data-lang="ru"], .lang-ru h2[data-lang="ru"],
+.lang-ru span[data-lang="ru"], .lang-ru li[data-lang="ru"] { display: block; }
+
+.lang-en p[data-lang="en"], .lang-en div[data-lang="en"],
+.lang-en h1[data-lang="en"], .lang-en h2[data-lang="en"],
+.lang-en span[data-lang="en"], .lang-en li[data-lang="en"] { display: block; }
+
+.lang-es p[data-lang="es"], .lang-es div[data-lang="es"],
+.lang-es h1[data-lang="es"], .lang-es h2[data-lang="es"],
+.lang-es span[data-lang="es"], .lang-es li[data-lang="es"] { display: block; }
+
+a[data-lang], button[data-lang] { display: none; }
+.lang-ru a[data-lang="ru"], .lang-ru button[data-lang="ru"] { display: inline-block; }
+.lang-en a[data-lang="en"], .lang-en button[data-lang="en"] { display: inline-block; }
+.lang-es a[data-lang="es"], .lang-es button[data-lang="es"] { display: inline-block; }
+
+.nav-links li { display: none; }
+.lang-ru .nav-links li[data-lang="ru"] { display: inline-block; }
+.lang-en .nav-links li[data-lang="en"] { display: inline-block; }
+.lang-es .nav-links li[data-lang="es"] { display: inline-block; }
+
+/* ── Page Hero (apartments & houses) ── */
+.page-hero {
+  min-height: 45vh;
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 60px 64px;
+}
+.page-title {
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 300; color: #fff; line-height: 1.08;
+}
+.page-title em { font-style: italic; color: var(--accent); }
+.page-count { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 16px; }
+
+/* ── Breadcrumb ── */
+.breadcrumb {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,.5);
+  margin-bottom: 20px;
+}
+.breadcrumb a { color: rgba(255,255,255,.5); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb span { color: var(--accent); }
+
+/* ── Filter Panel ── */
+.filter-panel {
+  background: var(--sand); padding: 22px 60px;
+  border-bottom: 1px solid rgba(139,115,85,.18);
+}
+.filter-row1 {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.filter-label {
+  font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--muted); margin-right: 4px;
+}
+.filter-btn {
+  padding: 9px 24px;
+  border: 1px solid rgba(139,115,85,.3);
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--dark);
+  cursor: pointer; transition: all .3s;
+}
+.filter-btn:hover { background: rgba(196,168,130,.15); }
+.filter-btn.active {
+  background: var(--dark); color: var(--cream); border-color: var(--dark);
+}
+
+.filter-row2 { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.slider-label {
+  font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+.slider-wrap { flex: 1; min-width: 200px; max-width: 500px; }
+
+.price-range {
+  width: 100%; -webkit-appearance: none; appearance: none;
+  height: 2px; background: rgba(139,115,85,.3); outline: none; cursor: pointer;
+}
+.price-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  background: var(--dark); border-radius: 50%; cursor: pointer;
+}
+.price-range::-moz-range-thumb {
+  width: 18px; height: 18px; background: var(--dark);
+  border-radius: 50%; border: none; cursor: pointer;
+}
+.price-val {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px; font-weight: 300; color: var(--dark);
+  white-space: nowrap; min-width: 150px;
+}
+
+/* ── Listing Card Common ── */
+.open-hint {
+  font-size: 10px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--accent);
+  opacity: 0; transition: opacity .3s;
+}
+.empty-msg {
+  text-align: center; padding: 80px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 28px; color: var(--muted);
+}
+.loading-msg {
+  text-align: center; padding: 80px;
+  font-size: 14px; color: var(--muted);
+}
+
+/* ── Responsive (listing pages) ── */
+@media (max-width: 960px) {
+  .page-hero { padding: 0 24px 48px; }
+  .filter-panel { padding: 18px 20px; }
+}
