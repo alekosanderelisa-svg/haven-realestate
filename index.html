@@ -6,27 +6,9 @@
   <title>HAVEN — Элитная Недвижимость</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shared.css">
   <style>
-    body{font-family:'DM Sans','Segoe UI',Arial,sans-serif}
-    .hero-title,.sec-title,.prop-name,.prop-price,.serv-title,.serv-num,.stat-n,.badge-num,.logo,.f-logo{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
-    .lang-switcher{display:flex;gap:4px;align-items:center;margin-right:16px}
-    .lang-btn{background:transparent;border:1px solid rgba(139,115,85,0.3);color:var(--dark);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;letter-spacing:1.5px;padding:5px 10px;cursor:pointer;transition:all .3s}
-    .lang-btn:hover{border-color:var(--accent);color:var(--warm)}
-    .lang-btn.active{background:var(--dark);color:var(--cream);border-color:var(--dark)}
-    [data-lang]{display:none}
-    .lang-ru [data-lang="ru"],.lang-en [data-lang="en"],.lang-es [data-lang="es"]{display:inherit}
-    p[data-lang],div[data-lang],h1[data-lang],h2[data-lang],span[data-lang],li[data-lang]{display:none}
-    .lang-ru p[data-lang="ru"],.lang-ru div[data-lang="ru"],.lang-ru h1[data-lang="ru"],.lang-ru h2[data-lang="ru"],.lang-ru span[data-lang="ru"],.lang-ru li[data-lang="ru"]{display:block}
-    .lang-en p[data-lang="en"],.lang-en div[data-lang="en"],.lang-en h1[data-lang="en"],.lang-en h2[data-lang="en"],.lang-en span[data-lang="en"],.lang-en li[data-lang="en"]{display:block}
-    .lang-es p[data-lang="es"],.lang-es div[data-lang="es"],.lang-es h1[data-lang="es"],.lang-es h2[data-lang="es"],.lang-es span[data-lang="es"],.lang-es li[data-lang="es"]{display:block}
-    a[data-lang],button[data-lang]{display:none}
-    .lang-ru a[data-lang="ru"],.lang-ru button[data-lang="ru"]{display:inline-block}
-    .lang-en a[data-lang="en"],.lang-en button[data-lang="en"]{display:inline-block}
-    .lang-es a[data-lang="es"],.lang-es button[data-lang="es"]{display:inline-block}
-    .nav-links li{display:none}
-    .lang-ru .nav-links li[data-lang="ru"]{display:inline-block}
-    .lang-en .nav-links li[data-lang="en"]{display:inline-block}
-    .lang-es .nav-links li[data-lang="es"]{display:inline-block}
+    .hero-title,.sec-title,.prop-name,.prop-price,.serv-title,.serv-num,.stat-n,.badge-num{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
 
     /* ── ПОИСК РАСШИРЕННЫЙ ── */
     .search-wrap{background:#1A1714;padding:32px 60px 36px}
@@ -423,6 +405,7 @@
 
   <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="script.js"></script>
   <script src="haven-data.js"></script>
+  <script src="shared.js"></script>
   <script>
   havenInjectOverlay();
 
@@ -535,54 +518,19 @@
   });
 
   // Язык
-  document.querySelectorAll('.lang-btn').forEach(function(btn){
-    btn.addEventListener('click', function(){ applyLang(btn.getAttribute('data-set-lang')); });
-  });
+  initLangSwitcher(applyLang);
   document.querySelectorAll('[id^="nav-consult-btn"]').forEach(function(btn){
     btn.addEventListener('click', function(){ document.getElementById('contact').scrollIntoView({behavior:'smooth'}); });
   });
   document.querySelectorAll('[id^="btn-listings-"]').forEach(function(btn){
     btn.addEventListener('click', function(){ document.getElementById('listings').scrollIntoView({behavior:'smooth'}); });
   });
-  document.getElementById('submit-btn').addEventListener('click', function(){
-    var btn=this, t=UI[lang];
-    btn.textContent=t.submitDone; btn.style.background='#5a7a50'; btn.disabled=true;
-    setTimeout(function(){ btn.textContent=t.submitBtn; btn.style.background=''; btn.disabled=false; },4000);
-  });
+  initFormSubmit('submit-btn', function(){ return UI[lang].submitDone; }, function(){ return UI[lang].submitBtn; });
 
   applyLang(localStorage.getItem('haven_lang')||'ru');
 
   // ── БУРГЕР МЕНЮ ──
-  var burger = document.getElementById('burger');
-  var mobMenu = document.getElementById('mobile-menu');
-
-  function openMobMenu(){
-    burger.classList.add('open');
-    mobMenu.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeMobMenu(){
-    burger.classList.remove('open');
-    mobMenu.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  burger.addEventListener('click', function(){
-    mobMenu.classList.contains('open') ? closeMobMenu() : openMobMenu();
-  });
-  document.getElementById('mob-close').addEventListener('click', closeMobMenu);
-
-  // Переключение языка из мобильного меню
-  document.querySelectorAll('[data-mob-lang]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var l = btn.getAttribute('data-mob-lang');
-      applyLang(l);
-      document.querySelectorAll('[data-mob-lang]').forEach(function(b){
-        b.classList.toggle('active', b.getAttribute('data-mob-lang') === l);
-      });
-      closeMobMenu();
-    });
-  });
+  initMobileMenu(applyLang);
 
   // Обновить ссылки в мобильном меню при смене языка
   function updateMobMenu(l){
@@ -592,27 +540,20 @@
       es: { apts:'Apartamentos', houses:'Casas', services:'Servicios', contact:'Contacto' }
     };
     var t = links[l] || links.ru;
-    document.getElementById('mob-apts').textContent     = t.apts;
-    document.getElementById('mob-houses').textContent   = t.houses;
-    document.getElementById('mob-services').textContent = t.services;
-    document.getElementById('mob-contact').textContent  = t.contact;
-    document.querySelectorAll('[data-mob-lang]').forEach(function(b){
-      b.classList.toggle('active', b.getAttribute('data-mob-lang') === l);
-    });
+    var mobApts = document.getElementById('mob-apts');
+    var mobHouses = document.getElementById('mob-houses');
+    var mobServices = document.getElementById('mob-services');
+    var mobContact = document.getElementById('mob-contact');
+    if (mobApts) mobApts.textContent = t.apts;
+    if (mobHouses) mobHouses.textContent = t.houses;
+    if (mobServices) mobServices.textContent = t.services;
+    if (mobContact) mobContact.textContent = t.contact;
   }
 
-  document.querySelectorAll('.lang-btn').forEach(function(btn){
-    btn.addEventListener('click', function(){ updateMobMenu(btn.getAttribute('data-set-lang')); });
-  });
+  // Hook updateMobMenu into applyLang via listener
+  var origApplyLang = applyLang;
+  applyLang = function(l) { origApplyLang(l); updateMobMenu(l); };
   updateMobMenu(localStorage.getItem('haven_lang') || 'ru');
-
-  // Консультация — кнопки навигации
-  document.querySelectorAll('[id^="nav-consult-btn"]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      document.getElementById('contact').scrollIntoView({behavior:'smooth'});
-      closeMobMenu();
-    });
-  });
   </script>
 </body>
 </html>
