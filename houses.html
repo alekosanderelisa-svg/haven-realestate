@@ -195,7 +195,7 @@
     var adminRaw = {};
     try { adminRaw = JSON.parse(localStorage.getItem('haven_props')) || {}; } catch(e){}
 
-    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && window.FIREBASE_CONFIG.apiKey !== 'ВСТАВЬ_СЮДА') {
+    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && window.FIREBASE_CONFIG.apiKey !== 'ВСТАВЬ_СЮДА' && window.FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY_HERE') {
       try {
         if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
         var db = firebase.database();
@@ -268,18 +268,18 @@
       var extraSpec = specs[2] || null;
 
       var specsHtml =
-        '<div class="house-spec"><div class="house-spec-val">'+bedsSpec.v+'</div><div class="house-spec-label">'+t.rooms+'</div></div>' +
-        '<div class="house-spec"><div class="house-spec-val">'+areaSpec.v+'</div><div class="house-spec-label">'+t.area+'</div></div>' +
-        (extraSpec ? '<div class="house-spec"><div class="house-spec-val">'+extraSpec.v+'</div><div class="house-spec-label">'+t.plot+'</div></div>' : '');
+        '<div class="house-spec"><div class="house-spec-val">'+havenEscHTML(bedsSpec.v)+'</div><div class="house-spec-label">'+havenEscHTML(t.rooms)+'</div></div>' +
+        '<div class="house-spec"><div class="house-spec-val">'+havenEscHTML(areaSpec.v)+'</div><div class="house-spec-label">'+havenEscHTML(t.area)+'</div></div>' +
+        (extraSpec ? '<div class="house-spec"><div class="house-spec-val">'+havenEscHTML(extraSpec.v)+'</div><div class="house-spec-label">'+havenEscHTML(t.plot)+'</div></div>' : '');
 
       card.innerHTML =
-        '<img src="'+(p.images?p.images[0]:'')+'" alt="" onerror="this.style.background=\'#EAE0D2\'">' +
+        '<img src="'+havenEscHTML(p.images?p.images[0]:'')+'" alt="" onerror="this.style.background=\'#EAE0D2\'">' +
         '<div class="house-info">' +
-          '<div class="house-badge'+(pd.bc?' badge-rent':'')+'">'+ pd.badge +'</div>' +
-          '<div class="house-name">'+ pd.name +'</div>' +
-          '<div class="house-loc">📍 '+ pd.loc +'</div>' +
+          '<div class="house-badge'+(pd.bc?' badge-rent':'')+'">'+ havenEscHTML(pd.badge) +'</div>' +
+          '<div class="house-name">'+ havenEscHTML(pd.name) +'</div>' +
+          '<div class="house-loc">📍 '+ havenEscHTML(pd.loc) +'</div>' +
           '<div class="house-specs">'+ specsHtml +'</div>' +
-          '<div class="house-price">'+ pd.price +'</div>' +
+          '<div class="house-price">'+ havenEscHTML(pd.price) +'</div>' +
           '<div class="open-hint">Подробнее →</div>' +
         '</div>';
 
