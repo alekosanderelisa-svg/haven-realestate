@@ -327,6 +327,13 @@
 
   <script src="script.js"></script>
   <script>
+  // Sanitization helper
+  function escHTML(str){
+    if(typeof str !== 'string') return '';
+    var d=document.createElement('div');
+    d.appendChild(document.createTextNode(str));
+    return d.innerHTML;
+  }
   // ══════════════════════════════════════════════
   //  БАЗА ДАННЫХ ОБЪЕКТОВ
   //  Чтобы добавить новый объект — скопируй блок
@@ -968,14 +975,14 @@
     var badge = document.getElementById('prop-badge');
     badge.textContent = p.badge;
     badge.className = 'prop-badge-top' + (p.badgeClass ? ' ' + p.badgeClass : '');
-    document.getElementById('prop-title').innerHTML = p.title;
+    document.getElementById('prop-title').textContent = p.title;
     document.getElementById('prop-location').textContent = '📍 ' + p.location;
 
     // Быстрые характеристики
     var specsGrid = document.getElementById('specs-grid');
     specsGrid.innerHTML = '';
     p.specs.forEach(function(s) {
-      specsGrid.innerHTML += '<div class="spec-item"><div class="spec-icon">' + s.icon + '</div><div class="spec-val">' + s.val + '</div><div class="spec-label">' + s.label + '</div></div>';
+      specsGrid.innerHTML += '<div class="spec-item"><div class="spec-icon">' + escHTML(s.icon) + '</div><div class="spec-val">' + escHTML(s.val) + '</div><div class="spec-label">' + escHTML(s.label) + '</div></div>';
     });
 
     // Описание
@@ -987,7 +994,7 @@
     var amenGrid = document.getElementById('amenities-grid');
     amenGrid.innerHTML = '';
     p.amenities.forEach(function(a) {
-      amenGrid.innerHTML += '<div class="amenity-item">' + a + '</div>';
+      amenGrid.innerHTML += '<div class="amenity-item">' + escHTML(a) + '</div>';
     });
 
     // Детальные характеристики
@@ -995,7 +1002,7 @@
     var table = document.getElementById('details-table');
     table.innerHTML = '';
     p.details.forEach(function(d) {
-      table.innerHTML += '<tr><td>' + d[0] + '</td><td>' + d[1] + '</td></tr>';
+      table.innerHTML += '<tr><td>' + escHTML(d[0]) + '</td><td>' + escHTML(d[1]) + '</td></tr>';
     });
 
     // Карточка цены

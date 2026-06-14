@@ -175,7 +175,7 @@
     <input class="lf" id="l-p" type="password" placeholder="Пароль">
     <button class="l-btn" id="l-btn">Войти →</button>
     <div class="l-err" id="l-err"></div>
-    <div class="l-hint">Логин: <b>admin</b> &nbsp;·&nbsp; Пароль: <b>haven2024</b></div>
+    <div class="l-hint">Введите учётные данные администратора</div>
   </div>
 </div>
 
@@ -207,7 +207,7 @@
       <div class="notice-text">
         <ol>
           <li>Зайди на <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → создай проект</li>
-          <li>Realtime Database → Create database → test mode</li>
+          <li>Realtime Database → Create database → <b>locked mode</b> (then add security rules — see SECURITY.md)</li>
           <li>⚙ Project settings → Your apps → &lt;/&gt; → скопируй firebaseConfig</li>
           <li>Вставь в файл <b>firebase-config.js</b> → загрузи на сайт</li>
         </ol>
@@ -460,12 +460,26 @@
    HAVEN ADMIN v3 — загрузка фото, 3 языка
 ════════════════════════════════════════════════ */
 
-var LOGIN = 'admin', PASS = 'haven2024';
+var LOGIN = 'admin', PASS = 'haven2024'; // TODO: replace with Firebase Auth — client-side credentials are insecure
 var KEY = 'haven_props';
 var db = null, fbOk = false;
 var props = {}, curFilter = 'active';
 var addType = 'apartment', addDeal = 'buy';
 var addImgBase64 = '', editImgBase64 = '';
+
+/* ── SANITIZATION ── */
+function escHTML(str){
+  if(typeof str !== 'string') return '';
+  var d=document.createElement('div');
+  d.appendChild(document.createTextNode(str));
+  return d.innerHTML;
+}
+function sanitizeURL(url){
+  if(typeof url !== 'string') return '';
+  url = url.trim();
+  if(url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:image/')) return url;
+  return '';
+}
 
 /* ── LOGIN ── */
 ['l-btn'].forEach(function(id){
@@ -499,7 +513,7 @@ document.getElementById('logout-btn').addEventListener('click', function(){
 function isFBok(){
   if(!window.FIREBASE_CONFIG) return false;
   var c=window.FIREBASE_CONFIG;
-  return c.apiKey && c.apiKey!=='ВСТАВЬ_СЮДА' && c.databaseURL && c.databaseURL!=='ВСТАВЬ_СЮДА';
+  return c.apiKey && c.apiKey!=='ВСТАВЬ_СЮДА' && c.apiKey!=='YOUR_API_KEY_HERE' && c.databaseURL && c.databaseURL!=='ВСТАВЬ_СЮДА' && c.databaseURL.indexOf('YOUR_PROJECT') === -1;
 }
 
 function initDB(){
@@ -586,33 +600,34 @@ function renderCards(){
   list.forEach(function(p){
     var row=document.createElement('div');
     row.className='prow'+(p.sold?' sold':'');
-    var nameRu=p.nameRu||p.name||'—';
+    var nameRu=escHTML(p.nameRu||p.name||'—');
 
     // Показываем фото: base64 или url
-    var imgSrc = p.imgBase64 || p.img || '';
+    var imgSrc = sanitizeURL(p.imgBase64 || p.img || '');
     var imgHtml = imgSrc
-      ? '<img class="pthumb" src="'+imgSrc+'" onerror="this.parentNode.innerHTML=\'<div class=pph>🏠</div>\'">'
+      ? '<img class="pthumb" src="'+escHTML(imgSrc)+'" onerror="this.parentNode.innerHTML=\'<div class=pph>🏠</div>\'">'
       : '<div class="pph">🏠</div>';
 
     var bdg=p.sold
       ?'<span class="pbadge sold-b">Продано</span>'
       :'<span class="pbadge '+(p.deal==='buy'?'buy':'rent')+'">'+(p.deal==='buy'?'Продажа':'Аренда')+'</span>';
 
+    var safeId=escHTML(p.id);
     row.innerHTML=
       imgHtml+
       '<div class="pbody">'+
         '<div class="pname">'+nameRu+'</div>'+
         '<div class="pmeta">'+bdg+
           '<span>'+(p.type==='house'?'Дом':'Квартира')+'</span>'+
-          '<span>📍'+(p.location||'—')+'</span>'+
-          '<span>'+(p.beds||'?')+' сп · '+(p.area||'?')+' м²</span>'+
+          '<span>📍'+escHTML(p.location||'—')+'</span>'+
+          '<span>'+escHTML(p.beds||'?')+' сп · '+escHTML(p.area||'?')+' м²</span>'+
         '</div>'+
-        '<div class="pprice">'+(p.priceDisplay||'€ —')+'</div>'+
+        '<div class="pprice">'+escHTML(p.priceDisplay||'€ —')+'</div>'+
       '</div>'+
       '<div class="pacts">'+
-        '<button class="act act-e" data-id="'+p.id+'">✏ Изменить</button>'+
-        '<button class="act act-s" data-id="'+p.id+'">'+(p.sold?'↩ Вернуть':'✓ Продано')+'</button>'+
-        '<button class="act act-d" data-id="'+p.id+'">✕ Удалить</button>'+
+        '<button class="act act-e" data-id="'+safeId+'">✏ Изменить</button>'+
+        '<button class="act act-s" data-id="'+safeId+'">'+(p.sold?'↩ Вернуть':'✓ Продано')+'</button>'+
+        '<button class="act act-d" data-id="'+safeId+'">✕ Удалить</button>'+
       '</div>';
     c.appendChild(row);
   });
@@ -732,9 +747,9 @@ function showPreview(id, src){
 }
 
 function previewUrl(url, id){
-  if(url && url.startsWith('http')){
-    showPreview(id, url);
-    // Сбрасываем base64 если вводят ссылку
+  var safe = sanitizeURL(url);
+  if(safe && (safe.startsWith('http://') || safe.startsWith('https://'))){
+    showPreview(id, safe);
     if(id === 'add-preview') addImgBase64 = '';
     if(id === 'edit-preview') editImgBase64 = '';
   } else {

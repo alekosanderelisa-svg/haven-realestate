@@ -513,14 +513,14 @@
       var card = document.createElement('div');
       card.className = 'sr-card';
       card.innerHTML =
-        '<img src="'+p.images[0]+'" alt="">'+
+        '<img src="'+havenEscHTML(p.images[0])+'" alt="">'+
         '<div class="sr-info">'+
-          '<div class="sr-badge'+(pd.bc?' '+pd.bc:'')+'">'+ pd.badge +'</div>'+
-          '<div class="sr-name">'+ pd.name +'</div>'+
-          '<div class="sr-loc">📍 '+ pd.loc +'</div>'+
+          '<div class="sr-badge'+(pd.bc?' '+pd.bc:'')+'">'+ havenEscHTML(pd.badge) +'</div>'+
+          '<div class="sr-name">'+ havenEscHTML(pd.name) +'</div>'+
+          '<div class="sr-loc">📍 '+ havenEscHTML(pd.loc) +'</div>'+
           '<div class="sr-foot">'+
-            '<div class="sr-price">'+ pd.price +'</div>'+
-            '<div class="sr-meta">'+ pd.specs[0].v +' bd &nbsp; '+ pd.specs[1].v +' m²</div>'+
+            '<div class="sr-price">'+ havenEscHTML(pd.price) +'</div>'+
+            '<div class="sr-meta">'+ havenEscHTML(pd.specs[0].v) +' bd &nbsp; '+ havenEscHTML(pd.specs[1].v) +' m²</div>'+
           '</div>'+
         '</div>';
       card.addEventListener('click', function(){ havenOpenProperty(p.id); });

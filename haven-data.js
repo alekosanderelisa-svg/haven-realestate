@@ -49,6 +49,14 @@ var HAVEN_PROPERTIES = [
   }
 ];
 
+/* ── SANITIZATION ── */
+function havenEscHTML(str){
+  if(typeof str !== 'string') return '';
+  var d=document.createElement('div');
+  d.appendChild(document.createTextNode(str));
+  return d.innerHTML;
+}
+
 /* ── ОВЕРЛЕЙ — HTML вставляется в body каждой страницы ─────── */
 function havenInjectOverlay() {
   var div = document.createElement('div');
@@ -184,7 +192,7 @@ function havenOpenProperty(id) {
   var specs = document.getElementById('hov-specs');
   specs.innerHTML = '';
   pd.specs.forEach(function(s){
-    specs.innerHTML += '<div class="hov-spec"><div class="hov-spec-i">'+s.i+'</div><div class="hov-spec-v">'+s.v+'</div><div class="hov-spec-l">'+s.l+'</div></div>';
+    specs.innerHTML += '<div class="hov-spec"><div class="hov-spec-i">'+havenEscHTML(s.i)+'</div><div class="hov-spec-v">'+havenEscHTML(s.v)+'</div><div class="hov-spec-l">'+havenEscHTML(s.l)+'</div></div>';
   });
 
   document.getElementById('hov-l-desc').textContent = t.desc;
@@ -192,11 +200,11 @@ function havenOpenProperty(id) {
   document.getElementById('hov-l-amen').textContent = t.amen;
   var amenEl = document.getElementById('hov-amen');
   amenEl.innerHTML = '';
-  pd.amen.forEach(function(a){ amenEl.innerHTML += '<div class="hov-amen-i">'+a+'</div>'; });
+  pd.amen.forEach(function(a){ amenEl.innerHTML += '<div class="hov-amen-i">'+havenEscHTML(a)+'</div>'; });
   document.getElementById('hov-l-det').textContent = t.det;
   var tbl = document.getElementById('hov-tbl');
   tbl.innerHTML = '';
-  pd.det.forEach(function(d){ tbl.innerHTML += '<tr><td>'+d[0]+'</td><td>'+d[1]+'</td></tr>'; });
+  pd.det.forEach(function(d){ tbl.innerHTML += '<tr><td>'+havenEscHTML(d[0])+'</td><td>'+havenEscHTML(d[1])+'</td></tr>'; });
 
   document.getElementById('hov-plabel').textContent = t.price;
   document.getElementById('hov-price').textContent = pd.price;
@@ -281,7 +289,7 @@ window.havenLoadFirebaseProps = function(callback) {
   if (typeof firebase === 'undefined') { callback([]); return; }
   if (!window.FIREBASE_CONFIG) { callback([]); return; }
   var cfg = window.FIREBASE_CONFIG;
-  if (!cfg.apiKey || cfg.apiKey === 'ВСТАВЬ_СЮДА') { callback([]); return; }
+  if (!cfg.apiKey || cfg.apiKey === 'ВСТАВЬ_СЮДА' || cfg.apiKey === 'YOUR_API_KEY_HERE') { callback([]); return; }
 
   try {
     if (!firebase.apps.length) firebase.initializeApp(cfg);

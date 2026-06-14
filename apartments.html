@@ -194,7 +194,7 @@
     try { adminRaw = JSON.parse(localStorage.getItem('haven_props')) || {}; } catch(e){}
 
     // Если Firebase настроен — грузим оттуда
-    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && window.FIREBASE_CONFIG.apiKey !== 'ВСТАВЬ_СЮДА') {
+    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && window.FIREBASE_CONFIG.apiKey !== 'ВСТАВЬ_СЮДА' && window.FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY_HERE') {
       try {
         if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
         var db = firebase.database();
@@ -263,14 +263,14 @@
       card.className = 'listing-card';
 
       card.innerHTML =
-        '<img src="'+ (p.images ? p.images[0] : '') +'" alt="" onerror="this.style.background=\'#EAE0D2\'">' +
+        '<img src="'+ havenEscHTML(p.images ? p.images[0] : '') +'" alt="" onerror="this.style.background=\'#EAE0D2\'">' +
         '<div class="listing-info">' +
-          '<div class="listing-badge'+(pd.bc?' badge-rent':'')+'">'+ pd.badge +'</div>' +
-          '<div class="listing-name">'+ pd.name +'</div>' +
-          '<div class="listing-loc">📍 '+ pd.loc +'</div>' +
+          '<div class="listing-badge'+(pd.bc?' badge-rent':'')+'">'+ havenEscHTML(pd.badge) +'</div>' +
+          '<div class="listing-name">'+ havenEscHTML(pd.name) +'</div>' +
+          '<div class="listing-loc">📍 '+ havenEscHTML(pd.loc) +'</div>' +
           '<div class="listing-footer">' +
-            '<div class="listing-price">'+ pd.price +'</div>' +
-            '<div class="listing-meta">'+ (pd.specs[0]?pd.specs[0].v:'?') +' сп · '+ (pd.specs[1]?pd.specs[1].v:'?') +' м²</div>' +
+            '<div class="listing-price">'+ havenEscHTML(pd.price) +'</div>' +
+            '<div class="listing-meta">'+ havenEscHTML(pd.specs[0]?pd.specs[0].v:'?') +' сп · '+ havenEscHTML(pd.specs[1]?pd.specs[1].v:'?') +' м²</div>' +
           '</div>' +
         '</div>' +
         '<div class="open-hint">Подробнее →</div>';
